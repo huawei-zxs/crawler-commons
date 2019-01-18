@@ -84,8 +84,6 @@ class AtomHandler extends DelegatorHandler {
             rel = null;
         } else if ("link".equals(localName)) {
             String href = attributes.getValue("href");
-            if (href == null)
-                return;
             LOG.debug("href = {}", href);
             boolean v = (!isStrict() || urlIsValid(sitemap.getBaseUrl(), href));
             String r = attributes.getValue("rel");
