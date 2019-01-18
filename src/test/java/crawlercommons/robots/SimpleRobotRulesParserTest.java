@@ -649,6 +649,17 @@ public class SimpleRobotRulesParserTest {
     }
 
     @Test
+    public void testRobotsWithUTF8BOMNonAsciiPath() throws Exception {
+        // UTF-8 BOM followed by rules containing non-ASCII (multi-byte)
+        // characters: decoding must use UTF-8, not US-ASCII, so that the
+        // non-ASCII path in the Disallow directive is preserved.
+        final String robotsTxt = "User-agent: *" + LF + "Disallow: /caf\u00e9" + LF;
+        byte[] content = ("\uFEFF" + robotsTxt).getBytes(UTF_8);
+        BaseRobotRules rules = createRobotRules("foobot", content);
+        assertFalse("Disallow match against non-ASCII path", rules.isAllowed("http://www.domain.com/caf%C3%A9"));
+    }
+
+    @Test
     public void testRobotsWithUTF16LEBOM() throws Exception {
         BaseRobotRules rules = createRobotRules("foobot", readFile("/robots/robots-with-utf16le-bom.txt"));
         assertFalse("Disallow match against *", rules.isAllowed("http://www.domain.com/profile"));
