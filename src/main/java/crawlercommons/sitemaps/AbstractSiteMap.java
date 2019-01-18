@@ -262,7 +262,7 @@ public abstract class AbstractSiteMap {
         if (zdt.getYear() <= 99 && zdt.getYear() >= 0) {
             // adjust two-digit years: RFC 1123 requires a fully-specified year,
             // while RFC 822 allows two digits
-            if (zdt.getYear() >= 80) {
+            if (zdt.getYear() > 80) {
                 // assume 19yy - RFC 822 has been publish in 1982
                 zdt = zdt.plusYears(1900);
             } else {

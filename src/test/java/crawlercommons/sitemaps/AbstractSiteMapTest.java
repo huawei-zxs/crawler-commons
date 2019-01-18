@@ -114,6 +114,15 @@ public class AbstractSiteMapTest {
     }
 
     @Test
+    public void testRssDateTwoDigitYearBoundary() {
+        // RFC 822 (published 1982) allows two-digit years, RFC 1123 requires
+        // four-digit years. For two-digit years the parser assumes that years
+        // 80-99 belong to the 1900s (e.g. '80' -> 1980), all others to the 2000s.
+        assertEquals("Two-digit year '80' should be parsed as 1980", "1980-01-05T12:34:55Z", AbstractSiteMap.normalizeRSSTimestamp("Fri, 05 Jan 80 12:34:55 GMT"));
+        assertEquals("Two-digit year '79' should be parsed as 2079", "2079-01-05T12:34:55Z", AbstractSiteMap.normalizeRSSTimestamp("Thu, 05 Jan 79 12:34:55 GMT"));
+    }
+
+    @Test
     public void testFullDateFormat() {
         // test example date with time zone offset
         // from https://www.w3.org/TR/NOTE-datetime
