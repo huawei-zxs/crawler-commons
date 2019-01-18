@@ -177,15 +177,6 @@ public class BasicURLNormalizer extends URLFilter {
             // to avoid needless work
             try {
                 file = url.toURI().normalize().toURL().getFile();
-                // URI.normalize() does not normalize leading dot segments,
-                // see also http://tools.ietf.org/html/rfc3986#section-5.2.4
-                int start = 0;
-                while (file.startsWith("/../", start)) {
-                    start += 3;
-                }
-                if (start > 0) {
-                    file = file.substring(start);
-                }
             } catch (URISyntaxException e) {
                 file = url.getFile();
             }
