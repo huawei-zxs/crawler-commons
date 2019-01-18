@@ -596,6 +596,28 @@ public class SiteMapParserTest {
         return IOUtils.toByteArray(is);
     }
 
+
+    @Test
+    public void testSitemapWithNonAsciiUrl() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser(false);
+        StringBuilder scontent = new StringBuilder(1024);
+        scontent.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n") //
+                        .append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n") //
+                        .append(" <url>\n") //
+                        .append("  <loc>http://www.example.com/caf\u00E9/</loc>\n") //
+                        .append(" </url>\n") //
+                        .append("</urlset>");
+        byte[] content = scontent.toString().getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemap.xml");
+
+        AbstractSiteMap asm = parser.parseSiteMap("text/xml", content, url);
+        assertEquals(SitemapType.XML, asm.getType());
+        SiteMap sm = (SiteMap) asm;
+        assertEquals(1, sm.getSiteMapUrls().size());
+        SiteMapURL sUrl = sm.getSiteMapUrls().iterator().next();
+        assertEquals("http://www.example.com/caf\u00E9/", sUrl.getUrl().toString());
+    }
+
     private static String[] SITEMAP_URLS = { "http://www.example.com/", //
                     "http://www.example.com/catalog?item=12&amp;desc=vacation_hawaii", //
                     "http://www.example.com/catalog?item=73&amp;desc=vacation_new_zealand", //
