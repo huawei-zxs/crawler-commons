@@ -661,6 +661,20 @@ public class SimpleRobotRulesParserTest {
     }
 
     @Test
+    public void testRobotsWithUTF8BOMAndNonAsciiPath() throws Exception {
+        // A UTF-8 BOM signals that the remaining content is UTF-8 encoded: the
+        // parser must honor this and decode the bytes accordingly, so that
+        // non-ASCII paths (here "/caf\u00E9") match the disallowed rules.
+        final String simpleRobotsTxt = "User-agent: *" + CRLF + "Disallow: /caf\u00E9" + CRLF;
+        byte[] content = ("\uFEFF" + simpleRobotsTxt).getBytes(UTF_8);
+
+        BaseRobotRules rules = createRobotRules("foobot", content);
+        assertFalse("Disallow match against * (raw UTF-8 path)", rules.isAllowed("http://www.example.com/caf\u00E9"));
+        assertFalse("Disallow match against * (percent-encoded path)", rules.isAllowed("http://www.example.com/caf%C3%A9"));
+        assertTrue("Unrelated paths stay allowed", rules.isAllowed("http://www.example.com/other"));
+    }
+
+    @Test
     public void testFloatingPointCrawlDelay() {
         final String robotsTxt = "User-agent: *" + CR + "Crawl-delay: 0.5" + CR + "Disallow:" + CR;
 
