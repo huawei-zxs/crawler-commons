@@ -511,6 +511,41 @@ public class SiteMapParserTest {
     }
 
     @Test
+    public void testSitemapBaseUrlIgnoresQuery() {
+        // The query part of the sitemap URL must be ignored when the base URL
+        // (used to validate sitemap URLs) is determined, see #202:
+        // https://github.com/crawler-commons/crawler-commons/issues/202
+        SiteMap sitemap = new SiteMap("https://example.com/index.php?route=path/sitemap");
+        assertEquals("https://example.com/", sitemap.getBaseUrl());
+
+        sitemap = new SiteMap("http://www.example.com/sitemap.xml");
+        assertEquals("http://www.example.com/", sitemap.getBaseUrl());
+
+        sitemap = new SiteMap("https://example.com/sub/dir/sitemap.xml");
+        assertEquals("https://example.com/sub/dir/", sitemap.getBaseUrl());
+
+        sitemap = new SiteMap("https://example.com/");
+        assertEquals("https://example.com/", sitemap.getBaseUrl());
+    }
+
+    @Test
+    public void testSitemapXMLWithQueryInUrl() throws UnknownFormatException, IOException {
+        // sitemaps served from URLs with a query string (containing slashes)
+        // must still accept URLs located under the sitemap directory
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/xml";
+        byte[] content = getXMLSitemapAsBytes();
+        URL url = new URL("http://www.example.com/index.php?route=path/sitemap");
+
+        AbstractSiteMap asm = parser.parseSiteMap(contentType, content, url);
+        assertEquals(false, asm.isIndex());
+        assertEquals(true, asm instanceof SiteMap);
+
+        SiteMap sm = (SiteMap) asm;
+        assertEquals(5, sm.getSiteMapUrls().size());
+    }
+
+    @Test
     public void testUrlLocUrl() throws UnknownFormatException, IOException {
         SiteMapParser parser = new SiteMapParser(false);
         String contentType = "text/xml";
