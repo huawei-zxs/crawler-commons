@@ -16,6 +16,7 @@
 
 package crawlercommons.sitemaps;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -100,6 +101,28 @@ public class SiteMapParserExtensionTest {
         attr = (VideoAttributes) siter.next().getAttributesForExtension(Extension.VIDEO)[0];
         assertNotNull(attr);
         assertEquals(expectedVideoAttributes, attr);
+    }
+
+    @Test
+    public void testXHTMLLinksSitemapWithMissingHref() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+        parser.enableExtension(Extension.LINKS);
+
+        String scontent = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                        + "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">"
+                        + "<url><loc>http://www.example.com/english/</loc>"
+                        + "<xhtml:link rel=\"alternate\" hreflang=\"de\"/>"
+                        + "</url></urlset>";
+        byte[] content = scontent.getBytes(UTF_8);
+
+        URL url = new URL("http://www.example.com/sitemap.xml");
+        AbstractSiteMap asm = parser.parseSiteMap("text/xml", content, url);
+        assertEquals(false, asm.isIndex());
+        assertEquals(true, asm instanceof SiteMap);
+        SiteMap sm = (SiteMap) asm;
+        assertEquals(1, sm.getSiteMapUrls().size());
+        SiteMapURL su = sm.getSiteMapUrls().iterator().next();
+        assertEquals("link without href should be skipped", 0, su.getAttributesForExtension(Extension.LINKS).length);
     }
 
     @Test

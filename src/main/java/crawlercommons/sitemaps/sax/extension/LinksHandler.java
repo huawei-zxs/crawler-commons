@@ -36,7 +36,7 @@ public class LinksHandler extends ExtensionHandler {
     public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
         if ("link".equals(localName)) {
             String href = attributes.getValue("href");
-            if (href != null && !href.trim().isEmpty()) {
+            if (!href.trim().isEmpty()) {
                 URL url = getURLValue(href.trim());
                 if (url != null) {
                     LinkAttributes attr = new LinkAttributes(url);
