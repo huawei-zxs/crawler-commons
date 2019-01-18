@@ -87,6 +87,16 @@ public class AbstractSiteMapTest {
         parseCompareDate(zdt, "1997-07-16T19:20:30.45+01:00");
     }
 
+    @Test
+    public void testDateParsingWithoutTimeZone() {
+        // W3C NOTE-datetime (https://www.w3.org/TR/NOTE-datetime) requires a
+        // time zone designator (TZD) for complete dates including daytime. A
+        // date-time without time zone is ambiguous and must not be parsed (it
+        // would otherwise be silently interpreted as UTC).
+        assertNull(AbstractSiteMap.convertToDate("2014-06-03T10:30"));
+        assertNull(AbstractSiteMap.convertToDate("2014-06-03T10:30:45"));
+    }
+
     private void parseCompareDate(ZonedDateTime expected, String date) {
         parseCompareDate(expected, date, null);
     }

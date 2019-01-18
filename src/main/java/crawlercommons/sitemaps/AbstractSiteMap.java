@@ -54,7 +54,7 @@ public abstract class AbstractSiteMap {
      * DateTimeFormatter for parsing short dates ('1997', '1997-07',
      * '1997-07-16') without daytime and time zone
      */
-    public static final DateTimeFormatter W3C_SHORTDATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy[-MM[-dd]]", Locale.ROOT).withZone(TIME_ZONE_UTC);
+    public static final DateTimeFormatter W3C_SHORTDATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy[-MM[-dd]]['T'HH:mm[:ss]]", Locale.ROOT).withZone(TIME_ZONE_UTC);
 
     /** W3C date the Sitemap was last modified */
     private Date lastModified;

@@ -109,6 +109,32 @@ public class SiteMapParserTest {
     }
 
     @Test
+    public void testSitemapLastModWithoutTimeZone() throws UnknownFormatException, IOException {
+        // A <lastmod> date-time without time zone is ambiguous and must be
+        // ignored (lastModified = null), while the URL is still added to the
+        // sitemap.
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/xml";
+        StringBuilder scontent = new StringBuilder(1024);
+        scontent.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>") //
+                        .append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">") //
+                        .append("<url>") //
+                        .append("<loc>http://www.example.com/</loc>") //
+                        .append("<lastmod>2014-06-03T10:30:45</lastmod>") //
+                        .append("</url>") //
+                        .append("</urlset>");
+        byte[] content = scontent.toString().getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemap.xml");
+
+        AbstractSiteMap asm = parser.parseSiteMap(contentType, content, url);
+        assertEquals(false, asm.isIndex());
+        assertEquals(true, asm instanceof SiteMap);
+        SiteMap sm = (SiteMap) asm;
+        assertEquals(1, sm.getSiteMapUrls().size());
+        assertNull("lastmod without time zone must not be parsed", sm.getSiteMapUrls().iterator().next().getLastModified());
+    }
+
+    @Test
     public void testSitemapWithNamespace() throws UnknownFormatException, IOException {
         SiteMapParser parser = new SiteMapParser();
         parser.setStrictNamespace(true);
