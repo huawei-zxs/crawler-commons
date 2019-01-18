@@ -182,6 +182,20 @@ public class SimpleRobotRulesParserTest {
         BaseRobotRules rules = createRobotRules("Any-darn-crawler", simpleRobotsTxt.getBytes(UTF_8));
         assertTrue(rules.isAllowed("http://www.domain.com/anypage.html"));
     }
+    @Test
+    public void testUtf8EncodedNonAsciiPathInDisallow() {
+        // Percent-encoded UTF-8 path (e.g. /caf%C3%A9 = /café) in a
+        // Disallow rule must be decoded as UTF-8 so that it matches the
+        // (UTF-8 decoded) URL path.
+        final String robotsTxt = "User-agent: *" + CRLF + "Disallow: /caf%C3%A9" + CRLF;
+
+        BaseRobotRules rules = createRobotRules("foobot", robotsTxt.getBytes(UTF_8));
+        assertFalse("Disallow rule with UTF-8 encoded path should match",
+                        rules.isAllowed("http://www.domain.com/caf%C3%A9"));
+        assertFalse("Disallow rule with UTF-8 encoded path should match (with query)",
+                        rules.isAllowed("http://www.domain.com/caf%C3%A9?x=1"));
+    }
+
 
     @Test
     public void testSimplestAllowAll() {
