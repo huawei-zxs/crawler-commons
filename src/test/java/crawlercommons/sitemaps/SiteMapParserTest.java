@@ -566,6 +566,29 @@ public class SiteMapParserTest {
     }
 
     /**
+     * {@link SiteMapParser#walkSiteMap} is expected to tolerate null
+     * arguments: traversal with a null sitemap, a null URL or a null action
+     * is a no-op instead of failing with a NullPointerException.
+     */
+    @Test
+    public void testWalkSiteMapNullArguments() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+
+        // null sitemap: traversal should be a no-op
+        parser.walkSiteMap((AbstractSiteMap) null, url -> {
+        });
+
+        // null URL: traversal should be a no-op
+        parser.walkSiteMap((URL) null, url -> {
+        });
+
+        // null action: traversal should be a no-op
+        SiteMap sm = new SiteMap("http://www.example.com/sitemap.xml");
+        sm.addSiteMapUrl(new SiteMapURL("http://www.example.com/page1", true));
+        parser.walkSiteMap(sm, null);
+    }
+
+    /**
      * Returns a good simple default XML sitemap as a byte array
      */
     private byte[] getXMLSitemapAsBytes() {
