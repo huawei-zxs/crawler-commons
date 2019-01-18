@@ -97,7 +97,7 @@ public abstract class ExtensionHandler extends DefaultHandler {
     protected static Float getFloatValue(String value) {
         if (value != null) {
             try {
-                return Float.parseFloat(value);
+                return Float.parseFloat(value.replace(',', '.'));
             } catch (NumberFormatException e) {
                 LOG.debug("Invalid float value: {}", value);
             }
