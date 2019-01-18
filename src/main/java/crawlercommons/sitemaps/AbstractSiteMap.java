@@ -235,9 +235,6 @@ public abstract class AbstractSiteMap {
      *         original value if it doesn't follow the RFC822
      */
     public static String normalizeRSSTimestamp(String pubDate) {
-        if (pubDate == null) {
-            return null;
-        }
         ZonedDateTime zdt = parseRSSTimestamp(pubDate);
         if (zdt == null) {
             return pubDate;

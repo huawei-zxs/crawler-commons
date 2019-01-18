@@ -114,6 +114,12 @@ public class AbstractSiteMapTest {
     }
 
     @Test
+    public void testNormalizeRSSTimestampNullHandling() {
+        // null input must be handled gracefully (returns null), not throw NPE
+        assertNull(AbstractSiteMap.normalizeRSSTimestamp(null));
+    }
+
+    @Test
     public void testFullDateFormat() {
         // test example date with time zone offset
         // from https://www.w3.org/TR/NOTE-datetime
