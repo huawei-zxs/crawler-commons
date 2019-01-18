@@ -796,6 +796,24 @@ public class SimpleRobotRulesParserTest {
         assertEquals("https://wwwfoocom/sitemapxml", rules.getSitemaps().get(0));
     }
 
+    @Test
+    public void testDisallowWithNonAsciiPath() {
+        // Percent-encoded UTF-8 path segment (café) in a Disallow rule must
+        // match URLs carrying the same percent-encoded UTF-8 path.
+        final String robotsTxt = "User-agent: *" + CRLF + "Disallow: /caf%C3%A9" + CRLF + "Disallow: /private" + CRLF;
+
+        BaseRobotRules rules = createRobotRules("Any-darn-crawler", robotsTxt.getBytes(UTF_8));
+
+        // Plain ASCII rules are unaffected.
+        assertFalse("ASCII disallow rule should match", rules.isAllowed("http://www.domain.com/private"));
+
+        // The non-ASCII rule must match the percent-encoded URL ...
+        assertFalse("Percent-encoded non-ASCII disallow rule should match", rules.isAllowed("http://www.domain.com/caf%C3%A9"));
+
+        // ... and the equivalent URL with the decoded UTF-8 characters.
+        assertFalse("Decoded non-ASCII URL should be disallowed", rules.isAllowed("http://www.domain.com/café"));
+    }
+
     private byte[] readFile(String filename) throws Exception {
         byte[] bigBuffer = new byte[100000];
         InputStream is = SimpleRobotRulesParserTest.class.getResourceAsStream(filename);

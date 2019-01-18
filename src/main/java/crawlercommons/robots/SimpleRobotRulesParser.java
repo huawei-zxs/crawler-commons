@@ -639,7 +639,7 @@ public class SimpleRobotRulesParser extends BaseRobotsParser {
         String path = token.getData();
 
         try {
-            path = URLDecoder.decode(path, "UTF-8");
+            path = URLDecoder.decode(path, "ISO-8859-1");
 
             if (path.length() == 0) {
                 // Disallow: <nothing> => allow all.
