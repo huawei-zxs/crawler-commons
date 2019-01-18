@@ -432,7 +432,7 @@ public class SimpleRobotRulesParser extends BaseRobotsParser {
         contentAsStr = new String(content, offset, bytesLen, encoding);
 
         // Decide if we need to do special HTML processing.
-        boolean isHtmlType = ((contentType != null) && contentType.toLowerCase(Locale.ROOT).startsWith("text/html"));
+        boolean isHtmlType = contentType.toLowerCase(Locale.ROOT).startsWith("text/html");
 
         // If it looks like it contains HTML, but doesn't have a user agent
         // field, then

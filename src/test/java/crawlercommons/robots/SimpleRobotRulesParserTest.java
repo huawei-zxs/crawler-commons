@@ -20,6 +20,7 @@ import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -48,6 +49,19 @@ public class SimpleRobotRulesParserTest {
     public void testEmptyRules() {
         BaseRobotRules rules = createRobotRules("Any-darn-crawler", "".getBytes(UTF_8));
         assertTrue(rules.isAllowed("http://www.domain.com/anypage.html"));
+    }
+
+    /**
+     * The content type is optional (e.g., missing HTTP Content-Type header):
+     * parsing must not fail with a NullPointerException.
+     */
+    @Test
+    public void testParseContentWithoutContentType() {
+        final String simpleRobotsTxt = "User-agent: *" + CRLF + "Disallow: /private/";
+        BaseRobotRules rules = new SimpleRobotRulesParser().parseContent(FAKE_ROBOTS_URL, simpleRobotsTxt.getBytes(UTF_8), null, "*");
+        assertNotNull(rules);
+        assertFalse(rules.isAllowed("http://domain.com/private/page.html"));
+        assertTrue(rules.isAllowed("http://domain.com/public/page.html"));
     }
 
     @Test
