@@ -558,10 +558,7 @@ public class SiteMapParser {
             AbstractSiteMap sitemap = handler.getSiteMap();
             if (sitemap == null) {
                 UnknownFormatException ex = handler.getException();
-                if (ex != null) {
-                    throw ex;
-                }
-                throw new UnknownFormatException("Unknown XML format for: " + sitemapUrl);
+                throw ex;
             }
             return sitemap;
         } catch (IOException e) {

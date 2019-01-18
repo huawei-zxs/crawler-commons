@@ -566,6 +566,22 @@ public class SiteMapParserTest {
     }
 
     /**
+     * A well-formed XML document with an unknown root element (e.g. a
+     * misconfigured server returning an HTML or XHTML page instead of a
+     * sitemap) is not a valid sitemap and must be rejected with an
+     * {@link UnknownFormatException} - not with a NullPointerException.
+     */
+    @Test(expected = UnknownFormatException.class)
+    public void testSitemapWithUnknownRootElement() throws IOException, UnknownFormatException {
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/xml";
+        byte[] content = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><foo/>".getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemap");
+
+        parser.parseSiteMap(contentType, content, url);
+    }
+
+    /**
      * Returns a good simple default XML sitemap as a byte array
      */
     private byte[] getXMLSitemapAsBytes() {
