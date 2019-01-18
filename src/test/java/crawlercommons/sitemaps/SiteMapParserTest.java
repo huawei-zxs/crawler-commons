@@ -56,6 +56,33 @@ public class SiteMapParserTest {
     }
 
     @Test
+    public void testSitemapWithNonAsciiUrls() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/xml";
+        StringBuilder scontent = new StringBuilder(512);
+        scontent.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n") //
+                        .append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n") //
+                        .append(" <url><loc>http://www.example.com/\u00fcber/</loc></url>\n") //
+                        .append(" <url><loc>http://www.example.com/\u4e2d\u6587.html</loc></url>\n") //
+                        .append("</urlset>");
+        byte[] content = scontent.toString().getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemap.xml");
+
+        AbstractSiteMap asm = parser.parseSiteMap(contentType, content, url);
+        assertEquals(SitemapType.XML, asm.getType());
+        assertTrue(asm instanceof SiteMap);
+
+        SiteMap sm = (SiteMap) asm;
+        List<String> urls = new ArrayList<String>();
+        for (SiteMapURL siteMapUrl : sm.getSiteMapUrls()) {
+            urls.add(siteMapUrl.getUrl().toString());
+        }
+        assertEquals(2, urls.size());
+        assertTrue("Non-ASCII URL with umlaut must not be garbled", urls.contains("http://www.example.com/\u00fcber/"));
+        assertTrue("Non-ASCII URL with CJK characters must not be garbled", urls.contains("http://www.example.com/\u4e2d\u6587.html"));
+    }
+
+    @Test
     public void testSitemapIndex() throws UnknownFormatException, IOException {
         SiteMapParser parser = new SiteMapParser();
         String contentType = "text/xml";
