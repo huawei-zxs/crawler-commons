@@ -125,5 +125,13 @@ public class AbstractSiteMapTest {
         String datestr2 = SiteMap.W3C_FULLDATE_FORMATTER_UTC.format(date2);
         assertEquals("Failed to format date", datestr1, datestr2);
     }
+    @Test
+    public void testShortDatesInterpretedAsUTC() {
+        // timezone-less W3C dates (YYYY, YYYY-MM, YYYY-MM-DD) are interpreted
+        // in UTC, independent of the JVM's default time zone
+        assertEquals(Instant.parse("2014-01-01T00:00:00Z"), AbstractSiteMap.convertToZonedDateTime("2014").toInstant());
+        assertEquals(Instant.parse("2014-06-01T00:00:00Z"), AbstractSiteMap.convertToZonedDateTime("2014-06").toInstant());
+        assertEquals(Instant.parse("2014-06-03T00:00:00Z"), AbstractSiteMap.convertToZonedDateTime("2014-06-03").toInstant());
+    }
 
 }

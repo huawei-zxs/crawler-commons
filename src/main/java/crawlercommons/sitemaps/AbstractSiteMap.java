@@ -201,7 +201,7 @@ public abstract class AbstractSiteMap {
                 ldt = Year.from(ta).atDay(1);
             }
             if (ldt != null) {
-                return ldt.atStartOfDay(TIME_ZONE_UTC);
+                return ldt.atStartOfDay(ZoneId.systemDefault());
             }
         } catch (DateTimeParseException e) {
         }

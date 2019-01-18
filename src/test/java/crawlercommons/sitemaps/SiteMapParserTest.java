@@ -31,7 +31,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
@@ -238,6 +240,24 @@ public class SiteMapParserTest {
                 assertEquals(SITEMAP_URLS[i].replaceAll("&amp;", "&"), found[i].getUrl().toExternalForm());
             }
         }
+    }
+
+    @Test
+    public void testXMLSitemapShortLastmodInUTC() throws UnknownFormatException, IOException {
+        // timezone-less W3C dates (<lastmod> with date only) must be
+        // interpreted in UTC, independent of the JVM's default time zone
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/xml";
+        StringBuilder scontent = new StringBuilder(1024);
+        scontent.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>").append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">")
+                        .append("<url><loc>http://www.example.com/</loc><lastmod>2014-06-03</lastmod></url>").append("</urlset>");
+        byte[] content = scontent.toString().getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemap.xml");
+
+        AbstractSiteMap asm = parser.parseSiteMap(contentType, content, url);
+        SiteMap sm = (SiteMap) asm;
+        SiteMapURL sUrl = sm.getSiteMapUrls().iterator().next();
+        assertEquals(Date.from(Instant.parse("2014-06-03T00:00:00Z")).getTime(), sUrl.getLastModified().getTime());
     }
 
     /**
