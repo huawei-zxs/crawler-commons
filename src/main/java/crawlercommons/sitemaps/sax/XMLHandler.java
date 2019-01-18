@@ -175,7 +175,6 @@ class XMLHandler extends DelegatorHandler {
             LOG.trace("Can't create an entry with a bad URL", e);
         } finally {
             loc = new StringBuilder();
-            lastMod = null;
             changeFreq = null;
             priority = null;
             resetExtensionHandlers();

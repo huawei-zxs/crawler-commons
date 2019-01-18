@@ -221,6 +221,37 @@ public class SiteMapParserTest {
     }
 
     @Test
+    public void testLastModNotInheritedByNextUrl() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/xml";
+        StringBuilder scontent = new StringBuilder(1024);
+        scontent.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>") //
+                        .append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">") //
+                        .append("<url><loc>http://www.example.com/page1</loc><lastmod>2005-01-01</lastmod></url>") //
+                        .append("<url><loc>http://www.example.com/page2</loc></url>") //
+                        .append("</urlset>");
+        byte[] content = scontent.toString().getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemap.xml");
+
+        AbstractSiteMap asm = parser.parseSiteMap(contentType, content, url);
+        assertEquals(false, asm.isIndex());
+        assertEquals(true, asm instanceof SiteMap);
+
+        SiteMap sm = (SiteMap) asm;
+        assertEquals(2, sm.getSiteMapUrls().size());
+
+        Iterator<SiteMapURL> it = sm.getSiteMapUrls().iterator();
+        SiteMapURL first = it.next();
+        SiteMapURL second = it.next();
+
+        // first URL declares a lastmod date
+        assertEquals("lastmod of first URL should be parsed", SiteMap.convertToDate("2005-01-01"), first.getLastModified());
+        // second URL does not declare a lastmod date and must not inherit the
+        // lastmod of the first URL
+        assertNull("URL without <lastmod> must not inherit the lastmod of the previous URL", second.getLastModified());
+    }
+
+    @Test
     public void testSitemapXMLMediaTypes() throws UnknownFormatException, IOException {
         SiteMapParser parser = new SiteMapParser();
         byte[] content = getXMLSitemapAsBytes();
