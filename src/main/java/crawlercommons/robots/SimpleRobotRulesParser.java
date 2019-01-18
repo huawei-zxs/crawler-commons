@@ -401,7 +401,7 @@ public class SimpleRobotRulesParser extends BaseRobotsParser {
         _numWarnings = 0;
 
         // If there's nothing there, treat it like we have no restrictions.
-        if ((content == null) || (content.length == 0)) {
+        if (content.length == 0) {
             return new SimpleRobotRules(RobotRulesMode.ALLOW_ALL);
         }
 

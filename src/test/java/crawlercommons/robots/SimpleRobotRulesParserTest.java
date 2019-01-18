@@ -45,6 +45,12 @@ public class SimpleRobotRulesParserTest {
     }
 
     @Test
+    public void testNullContent() {
+        BaseRobotRules rules = createRobotRules("Any-darn-crawler", null);
+        assertTrue("Null content should be treated like no restrictions", rules.isAllowed("http://www.domain.com/anypage.html"));
+    }
+
+    @Test
     public void testEmptyRules() {
         BaseRobotRules rules = createRobotRules("Any-darn-crawler", "".getBytes(UTF_8));
         assertTrue(rules.isAllowed("http://www.domain.com/anypage.html"));
