@@ -106,7 +106,7 @@ public class BasicURLNormalizer extends URLFilter {
 
         if ("http".equals(protocol) || "https".equals(protocol) || "ftp".equals(protocol)) {
 
-            if (host != null && url.getAuthority() != null) {
+            if (host != null) {
                 String newHost = host.toLowerCase(Locale.ROOT); // lowercase
                                                                 // host
                 if (!host.equals(newHost)) {

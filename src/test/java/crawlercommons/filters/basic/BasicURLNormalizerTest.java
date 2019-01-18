@@ -155,6 +155,18 @@ public class BasicURLNormalizerTest {
         normalizeTest("http:///////", "http:/");
     }
 
+    /**
+     * Regression test: URLs without host/authority (e.g. protocol-only URLs
+     * like "http:" or "ftp:/") must be normalized without throwing a
+     * NullPointerException.
+     */
+    @Test
+    public void testNormalizeUrlWithoutAuthority() throws Exception {
+        normalizeTest("http:", "http:/");
+        normalizeTest("ftp:/", "ftp:/");
+        normalizeTest("http:////", "http:/");
+    }
+
     private void normalizeTest(String weird, String normal) throws Exception {
         Assert.assertEquals("normalizing: " + weird, normal, normalizer.filter(weird));
     }
