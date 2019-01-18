@@ -168,6 +168,30 @@ public class SiteMapParserTest {
         assertEquals(2, sm.getSiteMapUrls().size());
     }
 
+    /**
+     * Test that non-ASCII characters in URLs of a UTF-8 encoded text sitemap
+     * are preserved (text sitemaps are expected to be UTF-8 encoded).
+     */
+    @Test
+    public void testSitemapTXTWithNonAsciiUrls() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/plain";
+        String scontent = "http://www.example.com/caf\u00e9\nhttp://www.example.com/\u00fcber\nhttp://www.example.com/\u65e5\u672c";
+        byte[] content = scontent.getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemap.txt");
+
+        AbstractSiteMap asm = parser.parseSiteMap(contentType, content, url);
+        assertEquals(false, asm.isIndex());
+        assertEquals(true, asm instanceof SiteMap);
+
+        SiteMap sm = (SiteMap) asm;
+        assertEquals(3, sm.getSiteMapUrls().size());
+        SiteMapURL[] found = sm.getSiteMapUrls().toArray(new SiteMapURL[3]);
+        assertEquals("http://www.example.com/caf\u00e9", found[0].getUrl().toString());
+        assertEquals("http://www.example.com/\u00fcber", found[1].getUrl().toString());
+        assertEquals("http://www.example.com/\u65e5\u672c", found[2].getUrl().toString());
+    }
+
     @Test
     public void testSitemapTXTWithXMLExt() throws UnknownFormatException, IOException {
         SiteMapParser parser = new SiteMapParser();
