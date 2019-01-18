@@ -116,7 +116,7 @@ public class SiteMap extends AbstractSiteMap {
         // - http://example.com/index.php?route=feed/imagemap
         // becomes
         // - http://example.com/
-        String path = sitemapUrl.getPath();
+        String path = sitemapUrl.getFile();
         int lastPathDelimPos = path.lastIndexOf('/');
         if (lastPathDelimPos < 0) {
             path = "/";
