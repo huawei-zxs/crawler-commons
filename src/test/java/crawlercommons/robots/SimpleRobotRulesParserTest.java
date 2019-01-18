@@ -647,6 +647,19 @@ public class SimpleRobotRulesParserTest {
         BaseRobotRules rules = createRobotRules("foobot", readFile("/robots/robots-with-utf8-bom.txt"));
         assertFalse("Disallow match against *", rules.isAllowed("http://www.domain.com/profile"));
     }
+    @Test
+    public void testRobotsWithUTF8BOMAndNonAsciiPath() {
+        // Robots.txt with a UTF-8 BOM and a non-ASCII (UTF-8 encoded) disallowed path.
+        final String robotsTxt = "User-agent: foobot" + CRLF + "Disallow: /caf\u00e9/" + CRLF;
+        final byte[] bom = new byte[] { (byte) 0xEF, (byte) 0xBB, (byte) 0xBF };
+        final byte[] body = robotsTxt.getBytes(UTF_8);
+        final byte[] content = new byte[bom.length + body.length];
+        System.arraycopy(bom, 0, content, 0, bom.length);
+        System.arraycopy(body, 0, content, bom.length, body.length);
+
+        BaseRobotRules rules = createRobotRules("foobot", content);
+        assertFalse("Disallow match against * for UTF-8 encoded path", rules.isAllowed("http://www.domain.com/caf%C3%A9/"));
+    }
 
     @Test
     public void testRobotsWithUTF16LEBOM() throws Exception {
