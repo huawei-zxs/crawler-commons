@@ -201,6 +201,28 @@ public class SiteMapParserTest {
     }
 
     @Test
+    public void testSitemapTXTWithNonAsciiChars() throws UnknownFormatException, IOException {
+        // Text sitemaps are required to be UTF-8 encoded (sitemaps.org
+        // protocol). URLs containing non-ASCII characters (here: Chinese
+        // characters) must be decoded correctly.
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/plain";
+        String scontent = "http://www.example.com/\u4e2d\u6587\u8def\u5f84/\u9875\u9762.html\nhttp://www.example.com/catalog?item=1";
+        byte[] content = scontent.getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemap.txt");
+
+        AbstractSiteMap asm = parser.parseSiteMap(contentType, content, url);
+        assertEquals(false, asm.isIndex());
+        assertEquals(true, asm instanceof SiteMap);
+
+        SiteMap sm = (SiteMap) asm;
+        assertEquals(2, sm.getSiteMapUrls().size());
+        Iterator<SiteMapURL> it = sm.getSiteMapUrls().iterator();
+        assertEquals("http://www.example.com/\u4e2d\u6587\u8def\u5f84/\u9875\u9762.html", it.next().getUrl().toExternalForm());
+        assertEquals("http://www.example.com/catalog?item=1", it.next().getUrl().toExternalForm());
+    }
+
+    @Test
     public void testSitemapXML() throws UnknownFormatException, IOException {
         SiteMapParser parser = new SiteMapParser();
         String contentType = "text/xml";
