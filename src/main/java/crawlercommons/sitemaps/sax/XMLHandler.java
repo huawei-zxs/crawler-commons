@@ -164,10 +164,8 @@ class XMLHandler extends DelegatorHandler {
                 sUrl.setPriority(priority);
                 sitemap.addSiteMapUrl(sUrl);
                 LOG.debug("  {}. {}", (++i), sUrl);
-                if (extensionHandlers != null) {
-                    for (Entry<Extension, ExtensionHandler> e : extensionHandlers.entrySet()) {
-                        sUrl.addAttributesForExtension(e.getKey(), e.getValue().getAttributes());
-                    }
+                for (Entry<Extension, ExtensionHandler> e : extensionHandlers.entrySet()) {
+                    sUrl.addAttributesForExtension(e.getKey(), e.getValue().getAttributes());
                 }
             }
         } catch (MalformedURLException e) {
