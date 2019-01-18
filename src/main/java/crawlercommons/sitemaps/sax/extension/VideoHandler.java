@@ -80,9 +80,7 @@ public class VideoHandler extends ExtensionHandler {
             priceAttr = new TreeMap<>();
             for (String a : PRICE_ATTRIBUTES) {
                 String v = attributes.getValue(a);
-                if (v != null) {
-                    priceAttr.put(a, v);
-                }
+                priceAttr.put(a, v);
             }
         }
     }
