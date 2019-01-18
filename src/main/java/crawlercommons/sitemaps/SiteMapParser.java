@@ -16,7 +16,7 @@
 
 package crawlercommons.sitemaps;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.nio.charset.StandardCharsets.ISO_8859_1;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
@@ -410,7 +410,7 @@ public class SiteMapParser {
 
         BOMInputStream bomIs = new BOMInputStream(new ByteArrayInputStream(xmlContent));
         InputSource is = new InputSource();
-        is.setCharacterStream(new BufferedReader(new InputStreamReader(bomIs, UTF_8)));
+        is.setCharacterStream(new BufferedReader(new InputStreamReader(bomIs, ISO_8859_1)));
 
         return processXml(sitemapUrl, is);
     }
@@ -451,7 +451,7 @@ public class SiteMapParser {
 
         BOMInputStream bomIs = new BOMInputStream(stream);
         @SuppressWarnings("resource")
-        BufferedReader reader = new BufferedReader(new InputStreamReader(bomIs, UTF_8));
+        BufferedReader reader = new BufferedReader(new InputStreamReader(bomIs, ISO_8859_1));
 
         String line;
         int i = 0;

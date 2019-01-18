@@ -201,6 +201,43 @@ public class SiteMapParserTest {
     }
 
     @Test
+    public void testUtf8XmlSitemapWithNonAsciiUrl() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+        String scontent = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                        + "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">"
+                        + "<url><loc>http://www.example.com/\u4E2D\u6587.html</loc></url>"
+                        + "</urlset>";
+        byte[] content = scontent.getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemap-utf8.xml");
+
+        AbstractSiteMap asm = parser.parseSiteMap("text/xml", content, url);
+        assertEquals(false, asm.isIndex());
+        assertEquals(true, asm instanceof SiteMap);
+
+        SiteMap sm = (SiteMap) asm;
+        assertEquals(1, sm.getSiteMapUrls().size());
+        assertEquals("http://www.example.com/\u4E2D\u6587.html",
+                        sm.getSiteMapUrls().iterator().next().getUrl().toString());
+    }
+
+    @Test
+    public void testUtf8TextSitemapWithNonAsciiUrl() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+        String scontent = "http://www.example.com/\u4E2D\u6587.html";
+        byte[] content = scontent.getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemap-utf8.txt");
+
+        AbstractSiteMap asm = parser.parseSiteMap("text/plain", content, url);
+        assertEquals(false, asm.isIndex());
+        assertEquals(true, asm instanceof SiteMap);
+
+        SiteMap sm = (SiteMap) asm;
+        assertEquals(1, sm.getSiteMapUrls().size());
+        assertEquals("http://www.example.com/\u4E2D\u6587.html",
+                        sm.getSiteMapUrls().iterator().next().getUrl().toString());
+    }
+
+    @Test
     public void testSitemapXML() throws UnknownFormatException, IOException {
         SiteMapParser parser = new SiteMapParser();
         String contentType = "text/xml";
