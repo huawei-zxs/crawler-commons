@@ -50,7 +50,7 @@ public class BasicURLNormalizer extends URLFilter {
      * Pattern to detect whether a URL path could be normalized. Contains one of
      * /. or ./ /.. or ../ //
      */
-    private final static Pattern hasNormalizablePathPattern = Pattern.compile("/[./]|[.]/");
+    private final static Pattern hasNormalizablePathPattern = Pattern.compile("/[.]|[.]/");
 
     /**
      * Nutch 1098 - finds URL encoded parts of the URL
