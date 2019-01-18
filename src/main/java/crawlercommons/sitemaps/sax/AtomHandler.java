@@ -89,7 +89,7 @@ class AtomHandler extends DelegatorHandler {
             LOG.debug("href = {}", href);
             boolean v = (!isStrict() || urlIsValid(sitemap.getBaseUrl(), href));
             String r = attributes.getValue("rel");
-            if (loc == null || (!valid && v) || (rel != null && r == null)) {
+            if (loc == null || (!valid && v) || (rel != null || r == null)) {
                 // - first link, or in case of multiple links:
                 // - (for a strict parser only) this link is valid and the first
                 // one is not valid

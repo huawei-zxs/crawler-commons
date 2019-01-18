@@ -367,6 +367,39 @@ public class SiteMapParserTest {
         assertEquals(new URL("http://example.org/2003/12/13/atom03"), sm.getSiteMapUrls().iterator().next().getUrl());
     }
 
+    /**
+     * Test parsing of an Atom feed where an entry contains multiple
+     * &lt;link&gt; elements, e.g. rel="alternate" (link to the article page)
+     * followed by rel="self" (link to the feed itself). The URL of the entry
+     * must be the first link.
+     */
+    @Test
+    public void testAtomFeedWithMultipleLinks() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/xml";
+        StringBuilder scontent = new StringBuilder(1024);
+        scontent.append("<?xml version=\"1.0\" encoding=\"utf-8\"?>") //
+                        .append("<feed xmlns=\"http://www.w3.org/2005/Atom\">") //
+                        .append("<title>Example Feed</title>") //
+                        .append("<link href=\"http://example.org/feed/\" rel=\"self\" />") //
+                        .append("<entry>") //
+                        .append("<title>Atom-Powered Robots Run Amok</title>") //
+                        .append("<link rel=\"alternate\" type=\"text/html\" href=\"http://example.org/2003/12/13/atom03.html\"/>") //
+                        .append("<link rel=\"self\" type=\"application/atom+xml\" href=\"http://example.org/feed/atom.xml\"/>") //
+                        .append("<id>urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6a</id>") //
+                        .append("<updated>2003-12-13T18:30:02Z</updated>") //
+                        .append("</entry>") //
+                        .append("</feed>");
+        byte[] content = scontent.toString().getBytes(UTF_8);
+        URL url = new URL("http://example.org/atom.xml");
+
+        SiteMap sm = (SiteMap) parser.parseSiteMap(contentType, content, url);
+        assertEquals(1, sm.getSiteMapUrls().size());
+        assertEquals("First link of an entry with multiple links must be used", //
+                        new URL("http://example.org/2003/12/13/atom03.html"), //
+                        sm.getSiteMapUrls().iterator().next().getUrl());
+    }
+
     @Test
     public void testRSSFormat() throws UnknownFormatException, IOException {
         SiteMapParser parser = new SiteMapParser(true, false);
