@@ -155,6 +155,19 @@ public class BasicURLNormalizerTest {
         normalizeTest("http:///////", "http:/");
     }
 
+    @Test
+    public void testUrlWithoutAuthority() throws Exception {
+        // URLs without host/authority must not raise a NullPointerException
+        // and should be normalized to a minimal canonical form
+        normalizeTest("file:///foo/bar.txt", "file:///foo/bar.txt");
+        normalizeTest("ftp:/", "ftp:/");
+        normalizeTest("http:", "http:/");
+        normalizeTest("http:////", "http:/");
+        normalizeTest("http:///////", "http:/");
+        normalizeTest("http:/path", "http:/path");
+        normalizeTest("http:///path", "http:///path");
+    }
+
     private void normalizeTest(String weird, String normal) throws Exception {
         Assert.assertEquals("normalizing: " + weird, normal, normalizer.filter(weird));
     }
