@@ -449,9 +449,8 @@ public class SiteMapParser {
         SiteMap textSiteMap = new SiteMap(sitemapUrl);
         textSiteMap.setType(SitemapType.TEXT);
 
-        BOMInputStream bomIs = new BOMInputStream(stream);
         @SuppressWarnings("resource")
-        BufferedReader reader = new BufferedReader(new InputStreamReader(bomIs, UTF_8));
+        BufferedReader reader = new BufferedReader(new InputStreamReader(stream, UTF_8));
 
         String line;
         int i = 0;

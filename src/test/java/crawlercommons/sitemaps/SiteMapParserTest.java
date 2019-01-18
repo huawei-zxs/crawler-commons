@@ -169,6 +169,22 @@ public class SiteMapParserTest {
     }
 
     @Test
+    public void testSitemapTXTWithBOM() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/plain";
+        byte[] content = IOUtils.toByteArray(getClass().getResourceAsStream("/sitemaps/sitemap-with-bom.txt"));
+        URL url = new URL("http://www.domain.com/sitemap.txt");
+
+        AbstractSiteMap asm = parser.parseSiteMap(contentType, content, url);
+        assertEquals(false, asm.isIndex());
+        assertEquals(true, asm instanceof SiteMap);
+
+        SiteMap sm = (SiteMap) asm;
+        assertEquals(2, sm.getSiteMapUrls().size());
+        assertEquals("http://www.domain.com/page1.html", sm.getSiteMapUrls().iterator().next().getUrl().toExternalForm());
+    }
+
+    @Test
     public void testSitemapTXTWithXMLExt() throws UnknownFormatException, IOException {
         SiteMapParser parser = new SiteMapParser();
         String scontent = "http://www.example.com/catalog?item=1\nhttp://www.example.com/catalog?item=11";
