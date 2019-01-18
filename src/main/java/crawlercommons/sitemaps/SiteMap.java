@@ -121,7 +121,7 @@ public class SiteMap extends AbstractSiteMap {
         if (lastPathDelimPos < 0) {
             path = "/";
         } else {
-            path = path.substring(0, lastPathDelimPos + 1);
+            path = path.substring(0, lastPathDelimPos);
         }
         try {
             baseUrl = new URL(sitemapUrl.getProtocol(), sitemapUrl.getHost(), sitemapUrl.getPort(), path).toString();

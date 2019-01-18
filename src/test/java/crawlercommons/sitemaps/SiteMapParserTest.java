@@ -510,6 +510,36 @@ public class SiteMapParserTest {
         assertTrue(SiteMapParser.urlIsValid(sitemap.getBaseUrl(), testUrl));
     }
 
+    /**
+     * The base URL of a sitemap is the directory of the sitemap file,
+     * including the trailing slash. Only URLs below this directory are
+     * accepted by a strict parser; URLs in a sibling directory which merely
+     * share a common path prefix must be rejected.
+     */
+    @Test
+    public void testBaseUrlIsDirectoryOfSitemap() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/xml";
+        StringBuilder scontent = new StringBuilder(1024);
+        scontent.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>") //
+                        .append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">") //
+                        .append("<url><loc>http://example.com/catalog/show.html</loc></url>") //
+                        .append("<url><loc>http://example.com/catalog2/page.html</loc></url>") //
+                        .append("</urlset>");
+        byte[] content = scontent.toString().getBytes(UTF_8);
+        URL url = new URL("http://example.com/catalog/sitemap.xml");
+
+        AbstractSiteMap asm = parser.parseSiteMap(contentType, content, url);
+        assertTrue(asm instanceof SiteMap);
+        SiteMap sm = (SiteMap) asm;
+        // base URL is the directory of the sitemap file incl. trailing slash
+        assertEquals("http://example.com/catalog/", sm.getBaseUrl());
+        // the URL in the sibling directory shares the prefix "catalog" but is
+        // not below the base URL and must be rejected in strict mode
+        assertEquals(1, sm.getSiteMapUrls().size());
+        assertEquals("http://example.com/catalog/show.html", sm.getSiteMapUrls().iterator().next().getUrl().toString());
+    }
+
     @Test
     public void testUrlLocUrl() throws UnknownFormatException, IOException {
         SiteMapParser parser = new SiteMapParser(false);
