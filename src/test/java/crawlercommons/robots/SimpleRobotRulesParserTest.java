@@ -51,6 +51,15 @@ public class SimpleRobotRulesParserTest {
     }
 
     @Test
+    public void testNullContent() {
+        // A missing (null) robots.txt content must be handled gracefully and
+        // treated as if no restrictions apply (all URLs allowed).
+        SimpleRobotRulesParser robotParser = new SimpleRobotRulesParser();
+        BaseRobotRules rules = robotParser.parseContent(FAKE_ROBOTS_URL, null, "text/plain", "*");
+        assertTrue(rules.isAllowed("http://www.domain.com/anypage.html"));
+    }
+
+    @Test
     public void testQueryParamInDisallow() {
         final String simpleRobotsTxt = "User-agent: *" + CRLF + "Disallow: /index.cfm?fuseaction=sitesearch.results*";
 
