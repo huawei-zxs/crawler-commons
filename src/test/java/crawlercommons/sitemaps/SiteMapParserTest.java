@@ -108,6 +108,46 @@ public class SiteMapParserTest {
         assertEquals("http://www.example.com/dynsitemap?date=lastyear&all=false", currentSiteMap.getUrl().toString());
     }
 
+    /**
+     * Test parsing of a sitemap index where an entry has no
+     * &lt;lastmod&gt; element: the entry must not inherit the last-modified
+     * date of a previous entry.
+     */
+    @Test
+    public void testSitemapIndexWithoutLastMod() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+        String contentType = "text/xml";
+        StringBuilder scontent = new StringBuilder(1024);
+        scontent.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n") //
+                        .append("<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n") //
+                        .append(" <sitemap>\n") //
+                        .append("  <loc>http://www.example.com/sitemap1.xml.gz</loc>\n") //
+                        .append("  <lastmod>2004-10-01T18:23:17+00:00</lastmod>\n") //
+                        .append(" </sitemap>\n") //
+                        .append(" <sitemap>\n") //
+                        .append("  <loc>http://www.example.com/sitemap2.xml.gz</loc>\n") //
+                        .append(" </sitemap>\n") //
+                        .append("</sitemapindex>");
+        byte[] content = scontent.toString().getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemapindex.xml");
+
+        AbstractSiteMap asm = parser.parseSiteMap(contentType, content, url);
+        assertTrue(asm instanceof SiteMapIndex);
+        SiteMapIndex smi = (SiteMapIndex) asm;
+        assertEquals(2, smi.getSitemaps().size());
+
+        // first entry with <lastmod>: the date must be parsed correctly
+        AbstractSiteMap first = smi.getSitemap(new URL("http://www.example.com/sitemap1.xml.gz"));
+        assertNotNull(first);
+        assertEquals(SiteMap.convertToDate("2004-10-01T18:23:17+00:00"), first.getLastModified());
+
+        // second entry without <lastmod>: must not inherit the previous date
+        AbstractSiteMap second = smi.getSitemap(new URL("http://www.example.com/sitemap2.xml.gz"));
+        assertNotNull(second);
+        assertEquals("http://www.example.com/sitemap2.xml.gz", second.getUrl().toString());
+        assertNull("Sitemap entry without <lastmod> must not inherit the last-modified date of a previous entry", second.getLastModified());
+    }
+
     @Test
     public void testSitemapWithNamespace() throws UnknownFormatException, IOException {
         SiteMapParser parser = new SiteMapParser();

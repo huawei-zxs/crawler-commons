@@ -117,7 +117,6 @@ class XMLIndexHandler extends DelegatorHandler {
         }
         loc = new StringBuilder();
         locClosed = false;
-        lastMod = null;
     }
 
     public void error(SAXParseException e) throws SAXException {
