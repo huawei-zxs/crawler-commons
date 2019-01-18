@@ -183,6 +183,28 @@ public class SimpleRobotRulesParserTest {
         assertTrue(rules.isAllowed("http://www.domain.com/anypage.html"));
     }
 
+    // Non-ASCII paths in robots.txt rules are percent-encoded as UTF-8. The
+    // rule prefix must be decoded with the same charset (UTF-8) that is used
+    // later when URL paths are checked against the rules, otherwise rules for
+    // non-ASCII paths silently never match.
+    @Test
+    public void testNonAsciiEncodedDisallow() {
+        final String simpleRobotsTxt = "User-agent: *" + CRLF + "Disallow: /caf%C3%A9" + CRLF;
+
+        BaseRobotRules rules = createRobotRules("Any-darn-crawler", simpleRobotsTxt.getBytes(UTF_8));
+        assertFalse("percent-encoded URL must be forbidden", rules.isAllowed("http://www.domain.com/caf%C3%A9"));
+        assertFalse("URL with non-ASCII path must be forbidden", rules.isAllowed("http://www.domain.com/caf\u00E9"));
+    }
+
+    @Test
+    public void testNonAsciiEncodedAllow() {
+        final String simpleRobotsTxt = "User-agent: *" + CRLF + "Disallow: /" + CRLF + "Allow: /caf%C3%A9" + CRLF;
+
+        BaseRobotRules rules = createRobotRules("Any-darn-crawler", simpleRobotsTxt.getBytes(UTF_8));
+        assertTrue("URL with non-ASCII path must be allowed", rules.isAllowed("http://www.domain.com/caf\u00E9"));
+        assertFalse("other paths must stay forbidden", rules.isAllowed("http://www.domain.com/other"));
+    }
+
     @Test
     public void testSimplestAllowAll() {
         final String simpleRobotsTxt = "User-agent: *" + CRLF + "Disallow:";
