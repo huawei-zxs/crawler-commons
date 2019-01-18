@@ -189,7 +189,7 @@ public class SimpleRobotRules extends BaseRobotRules {
 
             // We used to lower-case the path, but Google says we need to do
             // case-sensitive matching.
-            return URLDecoder.decode(path, "UTF-8");
+            return path;
         } catch (Exception e) {
             // If the URL is invalid, we don't really care since the fetch
             // will fail, so return the root.
