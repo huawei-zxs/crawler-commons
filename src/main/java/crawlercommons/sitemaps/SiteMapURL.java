@@ -179,9 +179,7 @@ public class SiteMapURL {
      *            lastmod specified for the URL
      */
     public void setLastModified(ZonedDateTime lastModified) {
-        if (lastModified != null) {
-            this.lastModified = Date.from(lastModified.toInstant());
-        }
+        this.lastModified = Date.from(lastModified.toInstant());
     }
 
     /**

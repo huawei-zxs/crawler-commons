@@ -23,6 +23,9 @@ import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+
+import java.time.ZonedDateTime;
 
 /**
  * Created on 13/10/2014.
@@ -60,5 +63,11 @@ public class SiteMapURLTest {
         assertEquals(0.6, siteMapURL.getPriority(), 0);
         siteMapURL.setPriority("1.1");
         assertEquals(SiteMapURL.DEFAULT_PRIORITY, siteMapURL.getPriority(), 0);
+    }
+
+    @Test
+    public void testSetLastModifiedNullZonedDateTime() {
+        siteMapURL.setLastModified((ZonedDateTime) null);
+        assertNull(siteMapURL.getLastModified());
     }
 }
