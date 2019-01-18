@@ -796,6 +796,28 @@ public class SimpleRobotRulesParserTest {
         assertEquals("https://wwwfoocom/sitemapxml", rules.getSitemaps().get(0));
     }
 
+    @Test
+    public void testNonAsciiDisallowPath() throws Exception {
+        // Percent-encoded UTF-8 non-ASCII characters in Disallow rules must be
+        // decoded consistently with the URL matching (UTF-8), i.e. behave like
+        // their raw Unicode equivalents
+        final String robotsTxt = "User-agent: *" + CR + "Disallow: /caf%C3%A9" + CR;
+        BaseRobotRules rules = createRobotRules("Any-darn-crawler", robotsTxt.getBytes(UTF_8));
+        assertFalse("percent-encoded UTF-8 path must be disallowed", rules.isAllowed("http://www.domain.com/caf%C3%A9"));
+        assertFalse("raw unicode path must be disallowed too", rules.isAllowed("http://www.domain.com/caf\u00e9"));
+    }
+
+    @Test
+    public void testNonAsciiAllowPath() throws Exception {
+        // Percent-encoded UTF-8 non-ASCII characters in Allow rules must be
+        // decoded consistently with the URL matching (UTF-8), i.e. behave like
+        // their raw Unicode equivalents
+        final String robotsTxt = "User-agent: *" + CR + "Disallow: /" + CR + "Allow: /caf%C3%A9" + CR;
+        BaseRobotRules rules = createRobotRules("Any-darn-crawler", robotsTxt.getBytes(UTF_8));
+        assertTrue("percent-encoded UTF-8 path must be allowed", rules.isAllowed("http://www.domain.com/caf%C3%A9"));
+        assertTrue("raw unicode path must be allowed too", rules.isAllowed("http://www.domain.com/caf\u00e9"));
+    }
+
     private byte[] readFile(String filename) throws Exception {
         byte[] bigBuffer = new byte[100000];
         InputStream is = SimpleRobotRulesParserTest.class.getResourceAsStream(filename);
