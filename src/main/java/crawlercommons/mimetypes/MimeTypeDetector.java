@@ -164,10 +164,6 @@ public class MimeTypeDetector {
     }
 
     public boolean isXml(String mimeType) {
-        if (mimeType == null) {
-            return false;
-        }
-
         for (String xmlMimeType : XML_MIMETYPES) {
             if (mimeType.equals(xmlMimeType)) {
                 return true;
