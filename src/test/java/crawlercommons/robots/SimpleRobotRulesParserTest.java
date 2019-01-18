@@ -18,6 +18,7 @@ package crawlercommons.robots;
 
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.nio.charset.StandardCharsets.UTF_16LE;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -658,6 +659,17 @@ public class SimpleRobotRulesParserTest {
     public void testRobotsWithUTF16BEBOM() throws Exception {
         BaseRobotRules rules = createRobotRules("foobot", readFile("/robots/robots-with-utf16be-bom.txt"));
         assertFalse("Disallow match against *", rules.isAllowed("http://www.domain.com/profile"));
+    }
+
+    @Test
+    public void testRobotsWithUTF16LENonAsciiPath() throws Exception {
+        // UTF-16LE encoded robots.txt (with BOM) containing a non-ASCII
+        // disallowed path: "User-agent: *\nDisallow: /caf\u00E9\n"
+        final String robotsTxt = "User-agent: *\nDisallow: /caf\u00E9\n";
+        byte[] utf16leContent = ("\uFEFF" + robotsTxt).getBytes(UTF_16LE);
+
+        BaseRobotRules rules = createRobotRules("foobot", utf16leContent);
+        assertFalse("Disallow non-ASCII path in UTF-16LE robots.txt", rules.isAllowed("http://www.domain.com/caf\u00E9"));
     }
 
     @Test
