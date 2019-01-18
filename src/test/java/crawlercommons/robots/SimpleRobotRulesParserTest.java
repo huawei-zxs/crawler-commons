@@ -24,6 +24,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Locale;
 
@@ -658,6 +659,22 @@ public class SimpleRobotRulesParserTest {
     public void testRobotsWithUTF16BEBOM() throws Exception {
         BaseRobotRules rules = createRobotRules("foobot", readFile("/robots/robots-with-utf16be-bom.txt"));
         assertFalse("Disallow match against *", rules.isAllowed("http://www.domain.com/profile"));
+    }
+
+    @Test
+    public void testRobotsWithUTF16LEBOMNonAsciiPath() {
+        final String robotsTxt = "User-agent: *" + CR + "Disallow: /caf\u00e9" + CR;
+
+        BaseRobotRules rules = createRobotRules("foobot", ("\uFEFF" + robotsTxt).getBytes(StandardCharsets.UTF_16LE));
+        assertFalse("Disallow match against *", rules.isAllowed("http://www.domain.com/caf%C3%A9"));
+    }
+
+    @Test
+    public void testRobotsWithUTF16BEBOMNonAsciiPath() {
+        final String robotsTxt = "User-agent: *" + CR + "Disallow: /caf\u00e9" + CR;
+
+        BaseRobotRules rules = createRobotRules("foobot", ("\uFEFF" + robotsTxt).getBytes(StandardCharsets.UTF_16BE));
+        assertFalse("Disallow match against *", rules.isAllowed("http://www.domain.com/caf%C3%A9"));
     }
 
     @Test
