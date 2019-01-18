@@ -796,6 +796,34 @@ public class SimpleRobotRulesParserTest {
         assertEquals("https://wwwfoocom/sitemapxml", rules.getSitemaps().get(0));
     }
 
+
+    /**
+     * A malformed percent-escape in an Allow path (e.g. "/%zz") must not crash
+     * the parser: the offending directive is skipped with a warning and parsing
+     * of the remaining directives continues.
+     */
+    @Test
+    public void testAllowWithMalformedEscapeSequence() {
+        final String simpleRobotsTxt = "User-agent: *" + CRLF + "Allow: /%zz" + CRLF + "Disallow: /private";
+
+        BaseRobotRules rules = createRobotRules("Any-darn-crawler", simpleRobotsTxt.getBytes(UTF_8));
+        assertTrue(rules.isAllowed("http://www.domain.com/public/page.html"));
+        assertFalse(rules.isAllowed("http://www.domain.com/private/page.html"));
+    }
+
+    /**
+     * A malformed percent-escape in a Disallow path is skipped with a warning
+     * (same handling as for Allow, see testAllowWithMalformedEscapeSequence).
+     */
+    @Test
+    public void testDisallowWithMalformedEscapeSequence() {
+        final String simpleRobotsTxt = "User-agent: *" + CRLF + "Disallow: /%zz" + CRLF + "Disallow: /private";
+
+        BaseRobotRules rules = createRobotRules("Any-darn-crawler", simpleRobotsTxt.getBytes(UTF_8));
+        assertFalse(rules.isAllowed("http://www.domain.com/private/page.html"));
+        assertTrue(rules.isAllowed("http://www.domain.com/public/page.html"));
+    }
+
     private byte[] readFile(String filename) throws Exception {
         byte[] bigBuffer = new byte[100000];
         InputStream is = SimpleRobotRulesParserTest.class.getResourceAsStream(filename);

@@ -671,10 +671,10 @@ public class SimpleRobotRulesParser extends BaseRobotsParser {
             return;
         }
 
-        String path = token.getData();
+        String path = null;
 
         try {
-            path = URLDecoder.decode(path, "UTF-8");
+            path = URLDecoder.decode(token.getData(), "UTF-8");
         } catch (Exception e) {
             reportWarning("Error parsing robots rules - can't decode path: " + path, state.getUrl());
         }
