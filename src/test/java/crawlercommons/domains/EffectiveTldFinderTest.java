@@ -221,4 +221,15 @@ public class EffectiveTldFinderTest {
         assertNull(EffectiveTldFinder.getAssignedDomain("www..example..com", true, false));
     }
 
+    @Test
+    public final void testUnknownHostnameEtld() throws Exception {
+        // hostnames which do not match any entry of the public suffix list
+        // must not cause an exception, the lookup should return null
+        assertNull(EffectiveTldFinder.getEffectiveTLD("localhost"));
+        assertNull(EffectiveTldFinder.getEffectiveTLD("myserver", false));
+        assertNull(EffectiveTldFinder.getEffectiveTLD("foo.invalidtld"));
+        // but hostnames with a known suffix still resolve
+        assertEquals("com", EffectiveTldFinder.getEffectiveTLD("www.salon.com").getDomain());
+    }
+
 }

@@ -192,9 +192,6 @@ public class EffectiveTldFinder {
      */
     public static EffectiveTLD getEffectiveTLD(String hostname, boolean excludePrivate) {
         SuffixTrie.LookupResult<EffectiveTLD> res = findEffectiveTLD(hostname, excludePrivate);
-        if (res == null) {
-            return null;
-        }
         return res.value;
     }
 
