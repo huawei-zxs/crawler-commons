@@ -102,7 +102,7 @@ public class VideoHandler extends ExtensionHandler {
             currAttr = new VideoAttributes();
         }
         if ("price".equals(localName)) {
-            Float fvalue = getFloatValue(value);
+            Float fvalue = getFloatValue(value.replace('.', ','));
             String currency = null;
             VideoPriceType type = VideoPriceType.own;
             VideoPriceResolution resolution = null;
