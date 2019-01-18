@@ -101,6 +101,26 @@ public class AbstractSiteMapTest {
         }
     }
 
+    /**
+     * Dates with reduced precision (YYYY or YYYY-MM) are valid W3C datetime
+     * values (see https://www.w3.org/TR/NOTE-datetime) and are used, e.g., in
+     * the &lt;lastmod&gt; element of sitemaps.
+     */
+    @Test
+    public void testYearMonthDateParsing() {
+        ZonedDateTime zdt = AbstractSiteMap.convertToZonedDateTime("2005");
+        assertNotNull("year-only date '2005' should be parsed", zdt);
+        assertEquals("2005-01-01T00:00:00Z", AbstractSiteMap.W3C_FULLDATE_FORMATTER_UTC.format(zdt));
+
+        zdt = AbstractSiteMap.convertToZonedDateTime("2005-01");
+        assertNotNull("year-month date '2005-01' should be parsed", zdt);
+        assertEquals("2005-01-01T00:00:00Z", AbstractSiteMap.W3C_FULLDATE_FORMATTER_UTC.format(zdt));
+
+        zdt = AbstractSiteMap.convertToZonedDateTime("2005-01-01");
+        assertNotNull("full date '2005-01-01' should be parsed", zdt);
+        assertEquals("2005-01-01T00:00:00Z", AbstractSiteMap.W3C_FULLDATE_FORMATTER_UTC.format(zdt));
+    }
+
     @Test
     public void testRssDateNormalyzing() {
         assertNull(AbstractSiteMap.normalizeRSSTimestamp(null));
