@@ -136,7 +136,7 @@ class XMLHandler extends DelegatorHandler {
         }
         String localName = super.currentElement();
         String value = String.valueOf(ch, start, length);
-        if ("loc".equals(localName) || "url".equals(localName)) {
+        if ("loc".equals(localName)) {
             loc.append(value);
         } else if ("changefreq".equals(localName)) {
             changeFreq = value;
