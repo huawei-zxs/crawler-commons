@@ -16,6 +16,8 @@
 
 package crawlercommons.sitemaps;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -275,6 +277,47 @@ public class SiteMapParserExtensionTest {
         assertEquals(true, asm instanceof SiteMap);
         SiteMap sm = (SiteMap) asm;
         assertEquals(74, sm.getSiteMapUrls().size());
+    }
+
+
+    /**
+     * A &lt;video:price&gt; element with a non-empty value but without the
+     * optional currency attribute must not crash the parser with a
+     * NullPointerException (see crawler-commons issue #221).
+     */
+    @Test
+    public void testVideoPriceWithoutCurrency() throws UnknownFormatException, IOException {
+        SiteMapParser parser = new SiteMapParser();
+        parser.enableExtension(Extension.VIDEO);
+
+        String contentType = "text/xml";
+        StringBuilder scontent = new StringBuilder(1024);
+        scontent.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>") //
+                        .append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"") //
+                        .append(" xmlns:video=\"http://www.google.com/schemas/sitemap-video/1.1\">") //
+                        .append("<url><loc>http://www.example.com/videos/landing_page.html</loc>") //
+                        .append("<video:video>") //
+                        .append("<video:thumbnail_loc>http://www.example.com/thumbs/123.jpg</video:thumbnail_loc>") //
+                        .append("<video:title>Grilling steaks for summer</video:title>") //
+                        .append("<video:description>Alkis shows you how to get perfectly done steaks every time</video:description>") //
+                        .append("<video:content_loc>http://www.example.com/video123.flv</video:content_loc>") //
+                        .append("<video:price type=\"rent\">5.99</video:price>") //
+                        .append("</video:video></url></urlset>");
+        byte[] content = scontent.toString().getBytes(UTF_8);
+        URL url = new URL("http://www.example.com/sitemap-video.xml");
+
+        AbstractSiteMap asm = parser.parseSiteMap(contentType, content, url);
+        assertEquals(false, asm.isIndex());
+        assertEquals(true, asm instanceof SiteMap);
+        SiteMap sm = (SiteMap) asm;
+        assertEquals(1, sm.getSiteMapUrls().size());
+        SiteMapURL sUrl = sm.getSiteMapUrls().iterator().next();
+        VideoAttributes attr = (VideoAttributes) sUrl.getAttributesForExtension(Extension.VIDEO)[0];
+        assertNotNull(attr);
+        VideoAttributes.VideoPrice[] prices = attr.getPrices();
+        assertNotNull(prices);
+        assertEquals(1, prices.length);
+        assertEquals(new VideoAttributes.VideoPrice(null, 5.99f, VideoAttributes.VideoPriceType.rent), prices[0]);
     }
 
 }

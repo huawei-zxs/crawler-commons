@@ -107,7 +107,7 @@ public class VideoHandler extends ExtensionHandler {
             VideoPriceType type = VideoPriceType.own;
             VideoPriceResolution resolution = null;
             if (priceAttr != null) {
-                if (priceAttr.containsKey("currency")) {
+                if (!value.isEmpty()) {
                     currency = priceAttr.get("currency").trim();
                 }
                 String t = priceAttr.get("type");
