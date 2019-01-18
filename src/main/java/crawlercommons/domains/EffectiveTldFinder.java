@@ -87,7 +87,7 @@ import org.slf4j.LoggerFactory;
 public class EffectiveTldFinder {
     private static final Logger LOGGER = LoggerFactory.getLogger(EffectiveTldFinder.class);
 
-    public static final String ETLD_DATA = "/effective_tld_names.dat";
+    public static final String ETLD_DATA = "effective_tld_names.dat";
     public static final String COMMENT = "//";
     public static final String DOT_REGEX = "\\.";
     public static final String EXCEPTION = "!";
